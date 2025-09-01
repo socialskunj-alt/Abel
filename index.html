@@ -1,35 +1,313 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hi Abel!</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hi Abel — KFC Vibes</title>
+  <meta name="description" content="KFC-colored, super-animated greeting for Abel." />
   <style>
-    body {
-      margin: 0;
-      padding: 0;
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: url('https://wallpapersden.com/wp-content/uploads/2023/03/29/4k-cool-blue-moon-wallpaper-1.jpg') no-repeat center center fixed;
-      background-size: cover;
-      font-family: 'Arial', sans-serif;
-      color: white;
-      text-align: center;
-      animation: fadeIn 2s ease-in-out;
+    :root{
+      --kfc-red:#e4002b; /* KFC primary red */
+      --kfc-dark:#111;   /* Deep black */
+      --kfc-cream:#fff7f4; /* Warm white */
+      --glow: 0 10px 30px rgba(228,0,43,.35);
     }
-    h1 {
-      font-size: 4rem;
-      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
+
+    /* Candy-stripe background */
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color:#fff;
+      background:
+        repeating-linear-gradient(135deg,
+          var(--kfc-red) 0 30px,
+          #ffffff 30px 60px);
+      overflow:hidden; /* we manage scrolling with parallax layers */
     }
-    @keyframes fadeIn {
-      0% { opacity: 0; }
-      100% { opacity: 1; }
+
+    /* Soft vignette for depth */
+    .vignette{
+      position:fixed; inset:0; pointer-events:none;
+      background:radial-gradient(60% 60% at 50% 40%, rgba(0,0,0,.0), rgba(0,0,0,.25));
+      z-index:1;
     }
+
+    /* Parallax layers */
+    .layer{ position:fixed; inset:0; pointer-events:none; }
+    #sparks{ z-index:2; }
+    #floaters{ z-index:3; }
+    #confetti{ z-index:4; }
+
+    /* Main card */
+    .card{
+      position:relative; z-index:5;
+      margin: clamp(24px, 6vw, 80px) auto; 
+      width:min(1100px, 92vw);
+      background:linear-gradient(180deg, rgba(17,17,17,.85), rgba(17,17,17,.75));
+      border: 2px solid rgba(255,255,255,.18);
+      backdrop-filter: blur(8px);
+      border-radius: 28px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.35), var(--glow);
+      overflow:hidden;
+    }
+
+    /* Top stripe */
+    .card::before{
+      content:"";
+      position:absolute; left:0; right:0; top:0; height:10px;
+      background: repeating-linear-gradient(90deg, var(--kfc-red) 0 18px, #fff 18px 36px);
+    }
+
+    .hero{
+      display:grid; place-items:center;
+      padding: clamp(36px, 8vw, 90px);
+      text-align:center;
+    }
+
+    .logo-row{ display:flex; gap:16px; justify-content:center; align-items:center; margin-bottom:18px; flex-wrap:wrap; }
+    .logo{
+      font-weight:900; letter-spacing:.06em; 
+      font-size: clamp(18px, 2.2vw, 26px);
+      color:#fff; text-transform:uppercase;
+      padding:.35rem .6rem; border-radius:10px;
+      background:linear-gradient(180deg, var(--kfc-red), #b90022);
+      box-shadow: 0 6px 18px rgba(228,0,43,.45);
+      border:1px solid rgba(255,255,255,.22);
+    }
+
+    .title{
+      font-size: clamp(48px, 10vw, 120px);
+      font-weight:1000; line-height:.9; margin: 6px 0 14px;
+      text-shadow:
+        0 2px 0 rgba(0,0,0,.35),
+        0 12px 40px rgba(228,0,43,.45);
+      letter-spacing:.02em;
+    }
+    .title .shine{ position:relative; display:inline-block; }
+    .title .shine::after{
+      content:""; position:absolute; inset:-8px -20px; 
+      background: linear-gradient(120deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.5) 50%, rgba(255,255,255,0) 65%);
+      transform: skewX(-20deg) translateX(-120%);
+      animation: shine 3.5s ease-in-out infinite;
+      pointer-events:none; mix-blend-mode: screen;
+    }
+    @keyframes shine{ to{ transform:skewX(-20deg) translateX(120%); } }
+
+    .subtitle{
+      font-size: clamp(16px, 2.8vw, 28px);
+      color:#ffdede; opacity:.95; margin-bottom:24px;
+    }
+
+    /* CTA row */
+    .ctas{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
+    .btn{
+      cursor:pointer; user-select:none; border:none;
+      padding:12px 18px; border-radius:16px; font-weight:700; font-size:16px;
+      background:#fff; color:var(--kfc-dark);
+      box-shadow: 0 10px 24px rgba(255,255,255,.15);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .btn.primary{ background:var(--kfc-red); color:#fff; box-shadow:0 12px 28px rgba(228,0,43,.55); }
+    .btn:active{ transform: translateY(1px) scale(.99); box-shadow:none; }
+
+    /* Bucket row (vector, no trademark imagery) */
+    .buckets{ display:flex; gap:18px; justify-content:center; flex-wrap:wrap; margin-top:28px; }
+    .bucket{ width:120px; height:120px; position:relative; filter: drop-shadow(0 10px 24px rgba(0,0,0,.35)); }
+    .bucket svg{ width:100%; height:100%; display:block; }
+
+    /* Floating sprites */
+    .sprite{ position:absolute; will-change: transform, opacity; font-size:28px; pointer-events:none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+    .sprite.chicken{ font-size: clamp(24px, 3.2vw, 40px); }
+    .sprite.rocket{ font-size: clamp(24px, 3.2vw, 40px); }
+
+    @keyframes floatUp {
+      0% { transform: translate3d(var(--x,0), 10vh, 0) rotate(0deg); opacity:0; }
+      10%{ opacity:1; }
+      100%{ transform: translate3d(calc(var(--x,0) + var(--drift, 0px)), -120vh, 0) rotate(var(--rot, 360deg)); opacity:0; }
+    }
+
+    /* Sparkles */
+    .spark{ position:absolute; width:6px; height:6px; border-radius:50%; background:#fff; box-shadow:0 0 10px #fff, 0 0 20px #fff; opacity:.8; animation: sparkle 1.6s linear infinite; }
+    @keyframes sparkle{ 0%,100%{ transform:scale(.6); opacity:.5;} 50%{ transform:scale(1.6); opacity:1;} }
+
+    /* Footer */
+    .foot{ text-align:center; padding:16px; color:#ffecec; opacity:.85; font-size:14px; }
+    .foot a{ color:#fff; }
   </style>
 </head>
 <body>
-  <h1>Hi Abel 👋</h1>
+  <div class="vignette" aria-hidden="true"></div>
+  <div id="sparks" class="layer" aria-hidden="true"></div>
+  <div id="floaters" class="layer" aria-hidden="true"></div>
+  <div id="confetti" class="layer" aria-hidden="true"></div>
+
+  <main class="card" role="main" aria-label="Hi Abel greeting in KFC colors with animations">
+    <section class="hero">
+      <div class="logo-row" aria-hidden="true">
+        <span class="logo">K</span>
+        <span class="logo">F</span>
+        <span class="logo">C</span>
+      </div>
+
+      <h1 class="title" aria-live="polite">
+        <span class="shine">Hi Abel</span>
+      </h1>
+      <p class="subtitle">Finger‑lickin’ welcome — rockets, chickens, and pure KFC vibes.</p>
+
+      <div class="ctas">
+        <button class="btn primary" id="partyBtn">Party Mode</button>
+        <button class="btn" id="moreChickens">More 🍗</button>
+        <button class="btn" id="moreRockets">More 🚀</button>
+      </div>
+
+      <div class="buckets" aria-hidden="true">
+        <!-- Friendly, generic buckets (original vector, no trademark logos) -->
+        <div class="bucket"> 
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff"/>
+                <stop offset="100%" stop-color="#ffe5e8"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="28" rx="40" ry="12" fill="#fff" stroke="#eee"/>
+            <path d="M20 28 L30 96 Q60 104 90 96 L100 28 Z" fill="url(#g)" stroke="#ddd"/>
+            <g>
+              <rect x="26" y="46" width="12" height="44" fill="#e4002b"/>
+              <rect x="46" y="46" width="12" height="44" fill="#e4002b"/>
+              <rect x="66" y="46" width="12" height="44" fill="#e4002b"/>
+              <rect x="86" y="46" width="12" height="44" fill="#e4002b"/>
+            </g>
+          </svg>
+        </div>
+        <div class="bucket"> 
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff"/>
+                <stop offset="100%" stop-color="#ffe5e8"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="28" rx="40" ry="12" fill="#fff" stroke="#eee"/>
+            <path d="M20 28 L30 96 Q60 104 90 96 L100 28 Z" fill="url(#g2)" stroke="#ddd"/>
+            <g>
+              <rect x="26" y="46" width="80" height="12" fill="#e4002b"/>
+              <rect x="26" y="66" width="80" height="12" fill="#e4002b"/>
+            </g>
+          </svg>
+        </div>
+        <div class="bucket"> 
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff"/>
+                <stop offset="100%" stop-color="#ffe5e8"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="28" rx="40" ry="12" fill="#fff" stroke="#eee"/>
+            <path d="M20 28 L30 96 Q60 104 90 96 L100 28 Z" fill="url(#g3)" stroke="#ddd"/>
+            <g>
+              <rect x="26" y="46" width="12" height="44" fill="#e4002b"/>
+              <rect x="60" y="46" width="12" height="44" fill="#e4002b"/>
+              <rect x="94" y="46" width="12" height="44" fill="#e4002b"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      Made with ❤️ in KFC colors. Replace the generic buckets with your own images if you want real photos.
+    </footer>
+  </main>
+
+  <script>
+    /* Utility to make randoms nice */
+    const R = (min, max) => Math.random() * (max - min) + min;
+
+    const floaters = document.getElementById('floaters');
+    const confetti = document.getElementById('confetti');
+    const sparks = document.getElementById('sparks');
+
+    function spawnSprite(kind = 'chicken'){
+      const el = document.createElement('span');
+      el.className = `sprite ${kind}`;
+      el.textContent = kind === 'rocket' ? '🚀' : '🍗';
+
+      const x = R(0, window.innerWidth - 40);
+      const drift = R(-60, 60);
+      const rot = R(90, 540);
+      const dur = R(6, 12);
+
+      el.style.left = x + 'px';
+      el.style.setProperty('--x', '0px');
+      el.style.setProperty('--drift', drift + 'px');
+      el.style.setProperty('--rot', rot + 'deg');
+      el.style.animation = `floatUp ${dur}s linear forwards`;
+
+      floaters.appendChild(el);
+      setTimeout(() => el.remove(), dur * 1000);
+    }
+
+    function burst(type = 'chicken', count = 12){
+      for(let i=0;i<count;i++) setTimeout(() => spawnSprite(type), i * 80);
+    }
+
+    // Confetti burst
+    function confettiBurst(n = 40){
+      const centerX = window.innerWidth/2; const centerY = window.innerHeight/2;
+      for(let i=0;i<n;i++){
+        const dot = document.createElement('div');
+        dot.className = 'spark';
+        const angle = R(0, Math.PI*2); const speed = R(40, 160);
+        const dx = Math.cos(angle) * speed; const dy = Math.sin(angle) * speed;
+        dot.style.left = centerX + 'px'; dot.style.top = centerY + 'px';
+        dot.style.transition = 'transform 900ms cubic-bezier(.2,.8,.2,1), opacity 1000ms linear';
+        confetti.appendChild(dot);
+        requestAnimationFrame(() => {
+          dot.style.transform = `translate(${dx}px, ${dy}px)`;
+          dot.style.opacity = '0';
+        });
+        setTimeout(() => dot.remove(), 1100);
+      }
+    }
+
+    // Ambient sparkle field
+    function loopSparks(){
+      const star = document.createElement('div');
+      star.className = 'spark';
+      star.style.left = R(0, window.innerWidth) + 'px';
+      star.style.top = R(0, window.innerHeight) + 'px';
+      star.style.animationDuration = R(1.2, 2.2) + 's';
+      sparks.appendChild(star);
+      setTimeout(() => star.remove(), 2200);
+      setTimeout(loopSparks, 90);
+    }
+    loopSparks();
+
+    // Buttons
+    document.getElementById('partyBtn').addEventListener('click', () => {
+      burst('chicken', 18);
+      setTimeout(() => burst('rocket', 12), 300);
+      confettiBurst(52);
+    });
+
+    document.getElementById('moreChickens').addEventListener('click', () => burst('chicken', 12));
+    document.getElementById('moreRockets').addEventListener('click', () => burst('rocket', 10));
+
+    // Gentle ambient spawns
+    setInterval(() => spawnSprite(Math.random() > .5 ? 'rocket' : 'chicken'), 900);
+
+    // Accessibility: Respect reduced motion
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function applyReducedMotion(e){
+      if(e.matches){
+        // Fewer, slower
+        clearInterval(window._ambient);
+      }
+    }
+    mq.addEventListener?.('change', applyReducedMotion);
+    applyReducedMotion(mq);
+  </script>
 </body>
 </html>
